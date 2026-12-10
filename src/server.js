@@ -242,13 +242,35 @@ export function createAppServer() {
   });
 }
 
+const appServer = createAppServer();
+let serverlessInitialization;
+
+async function initializeServerlessApp() {
+  if (process.env.VERCEL && !process.env.DB_PATH) {
+    process.env.DB_PATH = '/tmp/recoverai.db';
+  }
+
+  if (!serverlessInitialization) {
+    serverlessInitialization = (async () => {
+      getDb();
+      await seedIfEmpty();
+    })();
+  }
+
+  await serverlessInitialization;
+}
+
+export default async function vercelHandler(req, res) {
+  await initializeServerlessApp();
+  appServer.emit('request', req, res);
+}
+
 const isMain = process.argv[1] && import.meta.url === `file:///${process.argv[1].replace(/\\/g, '/')}`;
 if (isMain) {
   getDb();
   await seedIfEmpty();
   const port = Number(process.env.PORT || 3000);
-  const server = createAppServer();
-  server.listen(port, () => {
+  appServer.listen(port, () => {
     console.log(`Lost & Found AI Platform running at http://localhost:${port}`);
     console.log(`AI Engine Mode: ${isGeminiEnabled() ? 'Gemini 2.5 Flash + Local Multimodal' : 'Local Multimodal AI Engine'}`);
   });

@@ -30,3 +30,8 @@ npm test
 
 The SQLite database is created in `data/` and seeded with demo records on first
 startup. Local database files are intentionally excluded from version control.
+
+On Vercel, API requests are served by a Node.js function and SQLite uses the
+function's temporary `/tmp` storage. That storage is not durable across cold
+starts or separate function instances; use a managed database for production
+data persistence.

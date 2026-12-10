@@ -29,7 +29,7 @@ test('Node function handler serves the app and API routes', async () => {
     assert.equal(page.status, 200);
     assert.match(await page.text(), /RecoverAI/);
 
-    const health = await fetch(`http://127.0.0.1:${port}/api/health`);
+    const health = await fetch(`http://127.0.0.1:${port}/api/index?__api_path=health`);
     assert.equal(health.status, 200);
     assert.equal((await health.json()).ok, true);
   } finally {
